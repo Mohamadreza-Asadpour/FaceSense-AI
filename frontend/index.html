@@ -1,0 +1,504 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FaceSense AI — Intelligent Face Analyzer</title>
+    <link
+      rel="canonical"
+      href="https://mmd-ai.com/projects/FaceSense-AI/frontend/index.html"
+    />
+    <meta name="author" content="Mohammadreza Asadpour" />
+    <meta property="og:type" content="website" />
+    <meta
+      property="og:title"
+      content="FaceSense AI — Intelligent Face Analyzer"
+    />
+    <meta
+      property="og:url"
+      content="https://mmd-ai.com/projects/FaceSense-AI/frontend/index.html"
+    />
+    <meta
+      property="og:image"
+      content="https://mmd-ai.com/assets/images/FaceSense-AI.webp"
+    />
+    <meta property="og:site_name" content="Mohammadreza Asadpour" />
+
+    <meta
+      name="description"
+      content="Real-time face detection, emotion recognition, age &amp; gender estimation and FaceNet embedding matching — running locally in your browser or on the FaceSense API."
+    />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26' fill='none' stroke='%237C6CFF' stroke-width='2'%3E%3Cpath d='M9 2H5a3 3 0 0 0-3 3v4M17 2h4a3 3 0 0 1 3 3v4M24 17v4a3 3 0 0 1-3 3h-4M2 17v4a3 3 0 0 0 3 3h4'/%3E%3Ccircle cx='10' cy='11' r='1.4' fill='%237C6CFF'/%3E%3Ccircle cx='16' cy='11' r='1.4' fill='%237C6CFF'/%3E%3C/svg%3E"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Space+Grotesk:wght@500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+    <script
+      src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.13/dist/face-api.js"
+      defer
+    ></script>
+    <script src="script.js" defer></script>
+    <style>
+      .mmd-home-badge {
+        position: fixed;
+        left: 14px;
+        bottom: 14px;
+        z-index: 99999;
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 8px 14px;
+        border-radius: 999px;
+        background: rgba(14, 18, 25, 0.82);
+        color: #e8eef5;
+        font:
+          500 13px/1 system-ui,
+          -apple-system,
+          "Segoe UI",
+          Vazirmatn,
+          sans-serif;
+        text-decoration: none;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        box-shadow: 0 4px 18px rgba(0, 0, 0, 0.28);
+        transition:
+          background 0.18s ease,
+          transform 0.18s ease;
+      }
+      .mmd-home-badge:hover {
+        background: rgba(20, 26, 36, 0.95);
+        transform: translateY(-1px);
+      }
+      .mmd-home-badge:focus-visible {
+        outline: 2px solid #4fd1c5;
+        outline-offset: 3px;
+      }
+      [dir="rtl"] .mmd-home-badge {
+        left: auto;
+        right: 14px;
+      }
+      @media print {
+        .mmd-home-badge {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <a
+      class="mmd-home-badge"
+      href="../../../index.html"
+      title="Back to Mohammadreza Asadpour's portfolio"
+      ><span aria-hidden="true">&larr;</span><span>Home</span></a
+    >
+    <!-- ================= TOP BAR ================= -->
+    <header class="topbar">
+      <div class="brand">
+        <svg
+          width="24"
+          height="24"
+          viewBox="0 0 26 26"
+          fill="none"
+          stroke="#7C6CFF"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          aria-hidden="true"
+        >
+          <path
+            d="M9 2H5a3 3 0 0 0-3 3v4M17 2h4a3 3 0 0 1 3 3v4M24 17v4a3 3 0 0 1-3 3h-4M2 17v4a3 3 0 0 0 3 3h4"
+          />
+          <circle cx="10" cy="11" r="1.1" fill="#7C6CFF" stroke="none" />
+          <circle cx="16" cy="11" r="1.1" fill="#7C6CFF" stroke="none" />
+          <path d="M10.5 15.5c.6.7 1.5 1.1 2.5 1.1s1.9-.4 2.5-1.1" />
+        </svg>
+        <span class="brand-name">FaceSense<b>&nbsp;AI</b></span>
+        <span class="brand-ver">v2.1</span>
+      </div>
+      <div class="topbar-right">
+        <div class="engine-status loading" id="engineStatus">
+          <span class="status-dot"></span><span id="statusText">Booting</span>
+        </div>
+        <div class="mode-switch" role="tablist" aria-label="Inference engine">
+          <button
+            type="button"
+            data-mode="browser"
+            class="active"
+            role="tab"
+            aria-selected="true"
+          >
+            Browser
+          </button>
+          <button
+            type="button"
+            data-mode="api"
+            role="tab"
+            aria-selected="false"
+          >
+            Server API
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <!-- ================= HERO ================= -->
+      <section class="hero">
+        <div class="hero-left">
+          <p class="eyebrow">AI-powered face analysis</p>
+          <h1>FaceSense <span class="accent">AI</span></h1>
+          <p class="tagline">
+            Detection, emotion recognition, age &amp; gender estimation, and
+            face-embedding matching — running entirely in your browser.
+          </p>
+        </div>
+        <div class="hero-models" id="modelChips">
+          <div class="model-chip loading" id="chip-detector">
+            <span class="mc-dot"></span>
+            <div>
+              <div class="mc-name">Face detector</div>
+              <div class="mc-meta">SSD MobileNet · 5.4 MB</div>
+            </div>
+            <span class="mc-state">Loading</span>
+          </div>
+          <div class="model-chip loading" id="chip-expression">
+            <span class="mc-dot"></span>
+            <div>
+              <div class="mc-name">Expressions</div>
+              <div class="mc-meta">FER-2013 CNN · 0.9 MB</div>
+            </div>
+            <span class="mc-state">Loading</span>
+          </div>
+          <div class="model-chip loading" id="chip-attributes">
+            <span class="mc-dot"></span>
+            <div>
+              <div class="mc-name">Age · gender</div>
+              <div class="mc-meta">IMDB-WIKI CNN · 0.4 MB</div>
+            </div>
+            <span class="mc-state">Loading</span>
+          </div>
+          <div class="model-chip loading" id="chip-embedding">
+            <span class="mc-dot"></span>
+            <div>
+              <div class="mc-name">Embedding</div>
+              <div class="mc-meta">FaceNet 128-D · 6.2 MB</div>
+            </div>
+            <span class="mc-state">Loading</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= WORKSPACE ================= -->
+      <section class="workspace">
+        <aside class="controls">
+          <div class="panel">
+            <div class="panel-head">
+              <span class="ic-slot" data-icon="upload" data-size="15"></span
+              >Input source
+              <span class="meta">≤ 10 MB</span>
+            </div>
+            <div class="panel-body">
+              <div
+                class="dropzone"
+                id="dropzone"
+                tabindex="0"
+                role="button"
+                aria-label="Upload a portrait image"
+              >
+                <div class="dz-icon">
+                  <span class="ic-slot" data-icon="image" data-size="26"></span>
+                </div>
+                <div class="dz-title">Drop a portrait image</div>
+                <div class="dz-sub">
+                  or click to browse · paste from clipboard
+                </div>
+                <div class="dz-formats">JPG · PNG · WEBP</div>
+              </div>
+              <input type="file" id="fileInput" accept="image/*" hidden />
+
+              <div class="file-preview hidden" id="filePreview">
+                <img id="fpThumb" alt="Selected image preview" />
+                <div class="fp-info">
+                  <div class="fp-name" id="fpName">image.jpg</div>
+                  <div class="fp-meta" id="fpMeta">—</div>
+                </div>
+                <button
+                  class="fp-remove"
+                  id="fpRemove"
+                  title="Remove image"
+                  aria-label="Remove image"
+                >
+                  <span class="ic-slot" data-icon="x" data-size="13"></span>
+                </button>
+              </div>
+
+              <button class="btn btn-primary" id="analyzeBtn" disabled>
+                <span class="ic-slot" data-icon="scan" data-size="15"></span
+                ><span>Run analysis</span>
+              </button>
+
+              <p class="privacy-note">
+                <span class="ic-slot" data-icon="lock" data-size="13"></span>
+                Browser mode runs every neural net locally — your images never
+                leave this device.
+              </p>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <span class="ic-slot" data-icon="activity" data-size="15"></span
+              >Pipeline
+              <span class="meta" id="pipelineTotal">—</span>
+            </div>
+            <div class="panel-body">
+              <ol class="pipeline" id="pipeline"></ol>
+            </div>
+          </div>
+        </aside>
+
+        <section class="analysis">
+          <!-- Analysis stage -->
+          <div class="stage" id="stage">
+            <div class="stage-hud tl" id="hudSrc">No input</div>
+            <div class="stage-hud tr" id="hudState">Standby</div>
+
+            <svg
+              id="idleSchematic"
+              viewBox="0 0 200 260"
+              aria-hidden="true"
+            ></svg>
+            <div id="idleCaption">Awaiting input</div>
+
+            <img id="stagePhoto" alt="Image under analysis" />
+            <canvas id="stageOverlay"></canvas>
+            <div class="face-chips" id="faceChips"></div>
+          </div>
+
+          <!-- Result readouts -->
+          <div class="results">
+            <div class="panel emotion-panel" id="emotionPanel">
+              <div class="panel-head">
+                <span class="ic-slot" data-icon="face" data-size="15"></span
+                >Emotion recognition
+                <span class="meta" id="emotionMeta">FER-2013 CNN</span>
+              </div>
+              <div class="panel-body">
+                <div class="emotion-hero">
+                  <span class="emo-glyph" id="emoGlyph">—</span>
+                  <div>
+                    <div class="emo-name" id="emoName">Standby</div>
+                    <div class="emo-val">
+                      <span id="emoVal">0.0</span
+                      ><span class="emo-unit">%</span>
+                    </div>
+                  </div>
+                </div>
+                <div id="emoBars"></div>
+              </div>
+            </div>
+
+            <div class="stack">
+              <div class="panel age-panel" id="agePanel">
+                <div class="panel-head">
+                  <span
+                    class="ic-slot"
+                    data-icon="calendar"
+                    data-size="15"
+                  ></span
+                  >Age estimation
+                  <span class="meta">± 4 yrs</span>
+                </div>
+                <div class="panel-body">
+                  <div class="age-hero">
+                    <span class="age-num" id="ageVal">—</span
+                    ><span class="age-unit">yrs</span>
+                  </div>
+                  <div class="age-range" id="ageRange">No data</div>
+                  <svg
+                    id="ageScale"
+                    viewBox="0 0 320 46"
+                    preserveAspectRatio="none"
+                  ></svg>
+                  <p class="age-note">
+                    <span
+                      class="ic-slot"
+                      data-icon="info"
+                      data-size="13"
+                    ></span>
+                    Estimation only — deep models typically vary by ±4 years or
+                    more.
+                  </p>
+                </div>
+              </div>
+
+              <div class="panel gender-panel" id="genderPanel">
+                <div class="panel-head">
+                  <span class="ic-slot" data-icon="user" data-size="15"></span
+                  >Gender prediction
+                  <span class="meta">IMDB-WIKI CNN</span>
+                </div>
+                <div class="panel-body">
+                  <div class="gender-labels">
+                    <span id="gMale">♂ Male —</span
+                    ><span id="gFemale">♀ Female —</span>
+                  </div>
+                  <div class="gender-track">
+                    <div class="g-fill male" id="gMaleFill"></div>
+                    <div class="g-fill female" id="gFemaleFill"></div>
+                  </div>
+                  <div class="g-marker" id="gMarker"></div>
+                  <div class="gender-note" id="genderNote">No data</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </section>
+
+      <!-- ================= EMBEDDING MATCH ================= -->
+      <section class="match-module">
+        <div class="section-head">
+          <h2>
+            <span class="ic-slot" data-icon="compare" data-size="18"></span
+            >Embedding match
+          </h2>
+          <p>
+            Load two portraits — FaceNet encodes each into a 128-D vector and
+            scores their cosine similarity.
+          </p>
+          <span class="mono-note"
+            >Threshold <span id="thrNote">0.550</span> · Engine
+            <span id="matchEngine">Browser</span></span
+          >
+        </div>
+
+        <div class="match-grid">
+          <div class="match-tile" data-slot="a">
+            <div class="tile-label"><span class="tl-dot"></span>Image A</div>
+            <div
+              class="tile-drop"
+              id="tileDropA"
+              tabindex="0"
+              role="button"
+              aria-label="Load image A"
+            >
+              <span class="tile-hint">Drop or click<br />to load</span>
+              <img id="tileImgA" alt="Face A" />
+              <canvas id="tileCanvasA"></canvas>
+            </div>
+            <div class="tile-status" id="tileStatusA">Awaiting input</div>
+            <div class="strip-wrap" id="stripWrapA">
+              <span class="strip-label">128-D descriptor</span>
+              <canvas
+                class="embed-strip"
+                id="stripA"
+                width="256"
+                height="38"
+              ></canvas>
+            </div>
+            <input type="file" id="tileInputA" accept="image/*" hidden />
+          </div>
+
+          <div class="match-operator">
+            <span class="op"
+              ><span class="ic-slot" data-icon="compare" data-size="15"></span
+            ></span>
+          </div>
+
+          <div class="match-tile" data-slot="b">
+            <div class="tile-label"><span class="tl-dot"></span>Image B</div>
+            <div
+              class="tile-drop"
+              id="tileDropB"
+              tabindex="0"
+              role="button"
+              aria-label="Load image B"
+            >
+              <span class="tile-hint">Drop or click<br />to load</span>
+              <img id="tileImgB" alt="Face B" />
+              <canvas id="tileCanvasB"></canvas>
+            </div>
+            <div class="tile-status" id="tileStatusB">Awaiting input</div>
+            <div class="strip-wrap" id="stripWrapB">
+              <span class="strip-label">128-D descriptor</span>
+              <canvas
+                class="embed-strip"
+                id="stripB"
+                width="256"
+                height="38"
+              ></canvas>
+            </div>
+            <input type="file" id="tileInputB" accept="image/*" hidden />
+          </div>
+
+          <div class="panel match-result">
+            <div class="panel-head">
+              <span class="ic-slot" data-icon="cpu" data-size="15"></span>Cosine
+              similarity
+              <span class="meta">FaceNet</span>
+            </div>
+            <div class="panel-body match-body">
+              <div class="gauge-wrap">
+                <svg class="gauge" id="gaugeSvg" viewBox="0 0 160 160">
+                  <circle class="g-track" cx="80" cy="80" r="62" />
+                  <circle
+                    class="g-value"
+                    cx="80"
+                    cy="80"
+                    r="62"
+                    id="gaugeArc"
+                  />
+                  <line
+                    class="g-threshold"
+                    x1="80"
+                    y1="4"
+                    x2="80"
+                    y2="14"
+                    id="gaugeTick"
+                  />
+                </svg>
+                <div class="gauge-num">
+                  <span class="gn-val" id="gaugeNum">—</span>
+                  <span class="gn-sub">cosine sim</span>
+                </div>
+              </div>
+              <div class="m-rows">
+                <div class="m-row">
+                  <span class="k">Euclidean distance</span
+                  ><span class="v" id="mDist">—</span>
+                </div>
+                <div class="m-row">
+                  <span class="k">Threshold</span
+                  ><span class="v" id="mThr">0.550</span>
+                </div>
+                <div class="m-row">
+                  <span class="k">Model</span
+                  ><span class="v" id="mModel">—</span>
+                </div>
+              </div>
+              <div class="verdict" id="verdict">—</div>
+              <button class="btn btn-primary" id="compareBtn" disabled>
+                <span class="ic-slot" data-icon="compare" data-size="15"></span
+                ><span>Compare embeddings</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <span>FaceSense AI</span>
+      <span>Browser mode runs 100% locally · no data leaves this device</span>
+    </footer>
+
+    <div id="toasts" aria-live="polite"></div>
+  </body>
+</html>
